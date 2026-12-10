@@ -6,10 +6,7 @@ import { verifyToken } from "../../lib/auth";
 import { logger } from "../../lib/logger";
 import { socketConnections } from "../../lib/metrics";
 import { PresenceManager } from "./presence";
-import { VoiceHandler } from "./voice.handler";
 import { ChatHandler } from "./chat.handler";
-
-export { VoiceUser } from "./voice.handler";
 
 const publisher = new Redis({
   host: env.REDIS_HOST,
@@ -28,7 +25,6 @@ const subscriber = publisher.duplicate();
 export class SocketService {
   private _io: Server;
   private presence = new PresenceManager();
-  private voice = new VoiceHandler();
   private chat = new ChatHandler();
 
   constructor() {
@@ -70,12 +66,8 @@ export class SocketService {
       this.presence.addPresence(user);
       this.presence.broadcastPresence(io, env.DEFAULT_ROOM_SLUG);
 
-      // Register chat & voice handlers
+      // Register chat handler
       this.chat.registerEvents(io, socket, user, this.presence);
-
-      socket.emit("voice:counts", this.voice.getVoiceCounts());
-      socket.emit("voice:state", this.voice.getVoiceState());
-      this.voice.registerEvents(io, socket, user);
 
       socket.on("disconnect", () => {
         socketConnections.dec();
@@ -83,7 +75,6 @@ export class SocketService {
         const roomId = (socket.data.roomId as string) || env.DEFAULT_ROOM_SLUG;
         this.presence.removePresence(user.userId);
         this.presence.broadcastPresence(io, roomId);
-        this.voice.handleLeaveVoice(io, socket, user);
       });
     });
   }

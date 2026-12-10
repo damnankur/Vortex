@@ -2,7 +2,6 @@
 import React from "react";
 import type { CurrentUser } from "../../types/chat";
 import type { Channel, Server } from "../../types/server";
-import type { VoiceParticipant } from "../../context/VoiceProvider";
 import { avatarStyle } from "../../lib/utils";
 import { ServerMetaBar } from "./ServerMetaBar";
 import { ChannelItem } from "./ChannelItem";
@@ -13,8 +12,6 @@ interface ChannelSidebarProps {
   activeServer: Server | null;
   channels: Channel[];
   activeChannel: string;
-  voiceCounts?: Record<string, number>;
-  voiceStates?: Record<string, VoiceParticipant[]>;
   onSwitchChannel: (channel: Channel) => void;
   onPrefetchChannel?: (slug: string) => void;
   onOpenCreateChannel: () => void;
@@ -29,8 +26,6 @@ export const ChannelSidebar: React.FC<ChannelSidebarProps> = ({
   activeServer,
   channels,
   activeChannel,
-  voiceCounts = {},
-  voiceStates = {},
   onSwitchChannel,
   onPrefetchChannel,
   onOpenCreateChannel,
@@ -83,8 +78,6 @@ export const ChannelSidebar: React.FC<ChannelSidebarProps> = ({
             key={ch.slug}
             channel={ch}
             isActive={activeChannel === ch.slug}
-            voiceCount={voiceCounts[ch.slug]}
-            voiceUsers={voiceStates[ch.slug]}
             onClick={() => onSwitchChannel(ch)}
             onMouseEnter={() => onPrefetchChannel?.(ch.slug)}
           />

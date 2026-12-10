@@ -1,7 +1,6 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import { useSocket } from "../context/SocketProvider";
-import { useVoice } from "../context/VoiceProvider";
 import type { Channel } from "../types/server";
 import { AuthGateway } from "../components/auth/AuthGateway";
 import { ServerRail } from "../components/servers/ServerRail";
@@ -43,15 +42,6 @@ export default function Home() {
     serverMembers,
     serverOnlineUsers,
   } = useSocket();
-
-  const {
-    isInVoice,
-    currentVoiceChannel,
-    voiceParticipants,
-    voiceStates,
-    joinVoice,
-    leaveVoice,
-  } = useVoice();
 
   const [text, setText] = useState("");
   const [showServerModal, setShowServerModal] = useState(false);
@@ -108,14 +98,6 @@ export default function Home() {
     inputRef.current?.focus();
   };
 
-  const toggleChannelVoice = (channelSlug: string) => {
-    if (isInVoice && currentVoiceChannel === channelSlug) {
-      leaveVoice();
-    } else {
-      joinVoice(channelSlug);
-    }
-  };
-
   if (!joined) {
     return (
       <AuthGateway
@@ -143,8 +125,6 @@ export default function Home() {
         activeServer={activeServer}
         channels={channels}
         activeChannel={activeChannel}
-        voiceCounts={{}}
-        voiceStates={voiceStates}
         onSwitchChannel={(channel: Channel) => switchChannel(channel.slug)}
         onPrefetchChannel={(slug: string) => prefetchChannel(slug)}
         onOpenCreateChannel={() => setShowCreateModal(true)}
@@ -162,11 +142,6 @@ export default function Home() {
         soundEnabled={soundEnabled}
         toggleTheme={toggleTheme}
         toggleSound={toggleSound}
-        isVoiceConnected={isInVoice}
-        voiceConnectedChannel={currentVoiceChannel}
-        voiceUsers={voiceParticipants}
-        channelVoiceUsersMap={voiceStates}
-        toggleChannelVoice={toggleChannelVoice}
         messages={messages}
         channelLoading={channelLoading}
         typingUsers={typingUsers}

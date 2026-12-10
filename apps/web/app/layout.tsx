@@ -1,7 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { SocketProvider } from "../context/SocketProvider";
-import { VoiceProvider } from "../context/VoiceProvider";
 
 export const metadata: Metadata = {
   title: "Vortex - Real-time Chat",
@@ -16,9 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <SocketProvider>
-          <VoiceProvider>{children}</VoiceProvider>
-        </SocketProvider>
+        <SocketProvider>{children}</SocketProvider>
       </body>
     </html>
   );

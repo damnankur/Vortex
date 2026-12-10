@@ -2,8 +2,6 @@
 import React from "react";
 import type { Channel } from "../../types/server";
 import type { Message } from "../../types/socket";
-import type { VoiceParticipant } from "../../context/VoiceProvider";
-import { ChannelVoiceStation } from "../voice/ChannelVoiceStation";
 import { MessageList } from "./MessageList";
 import { ChatInput } from "./ChatInput";
 import classes from "./ChatArea.module.css";
@@ -16,12 +14,6 @@ interface ChatAreaProps {
   soundEnabled: boolean;
   toggleTheme: () => void;
   toggleSound: () => void;
-  // Voice state
-  isVoiceConnected: boolean;
-  voiceConnectedChannel: string | null;
-  voiceUsers: VoiceParticipant[];
-  channelVoiceUsersMap: Record<string, VoiceParticipant[]>;
-  toggleChannelVoice: (channelSlug: string) => void;
   // Messages state
   messages: Message[];
   channelLoading: boolean;
@@ -43,11 +35,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   soundEnabled,
   toggleTheme,
   toggleSound,
-  isVoiceConnected,
-  voiceConnectedChannel,
-  voiceUsers,
-  channelVoiceUsersMap,
-  toggleChannelVoice,
   messages,
   channelLoading,
   typingUsers,
@@ -58,11 +45,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
   onTyping,
   inputRef,
 }) => {
-  const isInThisVoice =
-    isVoiceConnected && voiceConnectedChannel === activeChannel?.slug;
-  const channelVoiceUsers =
-    (activeChannel?.slug && channelVoiceUsersMap[activeChannel.slug]) || [];
-
   return (
     <main className={classes.chat}>
       <header className={classes.chatHeader}>
@@ -79,40 +61,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
         </div>
 
         <div className={classes.chatHeaderControls}>
-          {activeChannel && (
-            <button
-              className={
-                isInThisVoice
-                  ? classes.voiceHeaderConnectedBtn
-                  : classes.voiceHeaderBtn
-              }
-              onClick={() => toggleChannelVoice(activeChannel.slug)}
-              title={
-                isInThisVoice
-                  ? "Leave current voice station"
-                  : isVoiceConnected
-                  ? `Switch voice station to #${activeChannel.slug}`
-                  : "Join voice station"
-              }
-            >
-              {isInThisVoice ? (
-                <>
-                  <span>●</span>
-                  <span>LEAVE VOICE ({voiceUsers.length})</span>
-                </>
-              ) : (
-                <>
-                  <span>🎙️</span>
-                  <span>
-                    {channelVoiceUsers.length > 0
-                      ? `VOICE (${channelVoiceUsers.length})`
-                      : "JOIN VOICE"}
-                  </span>
-                </>
-              )}
-            </button>
-          )}
-
           <button
             className={`${classes.notifyBtn} ${
               soundEnabled ? classes.notifyActive : ""
@@ -141,10 +89,6 @@ export const ChatArea: React.FC<ChatAreaProps> = ({
           </div>
         </div>
       </header>
-
-      <ChannelVoiceStation
-        activeChannel={activeChannel?.slug || "general"}
-      />
 
       <MessageList
         messages={messages}
