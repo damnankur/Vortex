@@ -141,7 +141,7 @@ async function main() {
     try {
       server.close();
       await socketService.close();
-      await consumer.disconnect();
+      if (consumer) await consumer.disconnect();
       await disconnectProducer();
       await prisma.$disconnect();
       logger.info("Shutdown complete");

@@ -13,6 +13,7 @@ class CacheService {
       port: env.REDIS_PORT,
       username: env.REDIS_USER,
       password: env.REDIS_PASSWORD || undefined,
+      tls: env.REDIS_TLS ? {} : undefined,
       retryStrategy: (times) => Math.min(times * 200, 3000),
       maxRetriesPerRequest: 2,
       connectTimeout: 4000,

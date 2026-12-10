@@ -13,8 +13,16 @@ const envSchema = z.object({
   REDIS_PORT: z.coerce.number().int().positive().default(6379),
   REDIS_USER: z.string().default("default"),
   REDIS_PASSWORD: z.string().default(""),
+  REDIS_TLS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
 
-  KAFKA_BROKER: z.string().min(1, "KAFKA_BROKER is required"),
+  KAFKA_ENABLED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  KAFKA_BROKER: z.string().default(""),
   KAFKA_USER: z.string().default(""),
   KAFKA_PASSWORD: z.string().default(""),
   KAFKA_CA_CERT: z.string().optional(),
@@ -37,15 +45,16 @@ const envSchema = z.object({
 });
 
 const envSchemaRefined = envSchema.superRefine((val, ctx) => {
-  if (val.NODE_ENV !== "production") return;
-
-  if (!val.KAFKA_CA_CERT) {
+  if (val.KAFKA_ENABLED && !val.KAFKA_BROKER) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      path: ["KAFKA_CA_CERT"],
-      message: "KAFKA_CA_CERT is required in production (TLS is enforced)",
+      path: ["KAFKA_BROKER"],
+      message: "KAFKA_BROKER is required when KAFKA_ENABLED is true",
     });
   }
+
+  if (val.NODE_ENV !== "production") return;
+
   if (!val.REDIS_PASSWORD) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -53,7 +62,14 @@ const envSchemaRefined = envSchema.superRefine((val, ctx) => {
       message: "REDIS_PASSWORD is required in production",
     });
   }
-  if (!val.KAFKA_USER || !val.KAFKA_PASSWORD) {
+  if (val.KAFKA_ENABLED && !val.KAFKA_CA_CERT) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["KAFKA_CA_CERT"],
+      message: "KAFKA_CA_CERT is required in production (TLS is enforced)",
+    });
+  }
+  if (val.KAFKA_ENABLED && (!val.KAFKA_USER || !val.KAFKA_PASSWORD)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["KAFKA_USER"],

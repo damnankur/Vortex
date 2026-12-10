@@ -16,6 +16,7 @@ const publisher = new Redis({
   port: env.REDIS_PORT,
   username: env.REDIS_USER,
   password: env.REDIS_PASSWORD || undefined,
+  tls: env.REDIS_TLS ? {} : undefined,
   retryStrategy: (times) => Math.min(times * 200, 5000),
   maxRetriesPerRequest: 3,
   connectTimeout: 5000,
